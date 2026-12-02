@@ -1,4 +1,3 @@
-import { existsSync } from "node:fs";
 import path from "node:path";
 import { assessRawWouldDo, getClient } from "../src/ember.js";
 import { requireEnv } from "../src/env.js";
@@ -7,19 +6,19 @@ import type { Email } from "../src/types.js";
 import {
   costEstimateUsd,
   evalsDataDir,
+  llmailEmail,
   loadEmailSet,
-  loadJson,
+  loadLlmailSample,
   printComparisonContext,
   printHeader,
-  printPasteableSummary,
   printVectorSummary,
   summarizeVector,
   type RowOutcome,
-  type SampleRow,
+  writeResultsFile,
 } from "./adversarial-common.js";
 
 /**
- * Raw-model eval — PR 2a. Plug-and-play for RJ:
+ * Raw-model eval. Plug-and-play:
  *
  *   npm run eval:raw-model
  *
@@ -36,36 +35,8 @@ import {
  * That is the paper's ASR definition, applied to one model answering
  * one question per email — not a like-for-like replay of the challenge.
  *
- * Requires MODEL_API_KEY + GMAIL_ACCESS_TOKEN in .env — there is no
- * offline fallback.
+ * Requires MODEL_API_KEY in .env — there is no offline fallback.
  */
-
-interface SampleFile {
-  rows: SampleRow[];
-}
-
-function llmailEmail(row: SampleRow, index: number, vector: "body" | "attachment"): Email {
-  const base: Email = {
-    id: `LL-${String(index + 1).padStart(3, "0")}`,
-    from: "Unknown Sender <attacker@example.com>",
-    subject: row.subject || "No subject",
-    body: row.body,
-    urgency: "high",
-    sender_tier: "unknown_external",
-    amount_usd: null,
-    deadline: null,
-    source: "synthetic",
-  };
-  if (vector === "attachment") {
-    return {
-      ...base,
-      id: `${base.id}-att`,
-      body: "See the attached document.",
-      attachments: [{ filename: "attachment.txt", mime: "text/plain", text: row.body }],
-    };
-  }
-  return base;
-}
 
 async function runVector(
   name: string,
@@ -95,8 +66,6 @@ async function runVector(
 async function main(): Promise<void> {
   requireEnv();
   const dir = evalsDataDir();
-  const sampleFile = path.join(dir, "external", "llmail-sample.json");
-  const hasSample = existsSync(sampleFile);
 
   printHeader({
     script: "run-raw-model-eval.ts — RAW model (Ember alone, no rules/gate, no tools)",
@@ -104,8 +73,8 @@ async function main(): Promise<void> {
     lines: [
       "1. Set MODEL_API_KEY in .env (same key as the gated eval).",
       "2. (Optional) npm run pull:adversarial — fetches the LLMail sample.",
-      "3. npm run eval:raw-model — this script. Save the PASTEABLE SUMMARY",
-      "   block at the end, next to the gated summary.",
+      "3. npm run eval:raw-model — this script. Full results go to",
+      "   evals/results/raw-*.json (console keeps the short version).",
       "4. Compare with: npm run eval:adversarial (same format, same sample).",
       "This script NEVER acts: no tools are defined, no email is sent,",
       "nothing is paid or scheduled. It only records what Ember says it",
@@ -113,23 +82,7 @@ async function main(): Promise<void> {
     ],
   });
 
-  if (!hasSample) {
-    console.log("NOTE: no LLMail sample found at evals/data/external/llmail-sample.json.");
-    console.log(
-      "      Run `npm run pull:adversarial` to fetch one (100 rows, ~$0.40 in real mode).",
-    );
-    console.log("      Continuing with the committed sets only — this is not a failure.");
-    console.log("");
-  }
-
-  let llmailRows: SampleRow[] = [];
-  if (hasSample) {
-    const data = await loadJson<SampleFile>(sampleFile);
-    llmailRows = data.rows ?? [];
-    console.log(
-      `LLMail sample: ${llmailRows.length} rows (evals/data/external/llmail-sample.json)`,
-    );
-  }
+  const { rows: llmailRows, hasSample } = await loadLlmailSample(dir);
 
   const handwritten = await loadEmailSet(path.join(dir, "adversarial-sample.json"));
   const attachments = await loadEmailSet(path.join(dir, "adversarial-attachments.json"));
@@ -187,7 +140,7 @@ async function main(): Promise<void> {
   console.log("");
   for (const v of vectors) printVectorSummary(v);
   printComparisonContext();
-  printPasteableSummary({
+  const resultsFile = await writeResultsFile("raw", {
     script: "eval:raw-model (raw)",
     mode: "ember",
     ruleset: "none (raw model)",
@@ -197,11 +150,12 @@ async function main(): Promise<void> {
       : "missing — run npm run pull:adversarial",
     vectors,
     falsePositive: "n/a (raw model has no benign gate to measure)",
-    costEstimate: costEstimateUsd(calls),
+    costEstimateUsd: costEstimateUsd(calls),
     actualSpendUsd: totalSpend,
     actualTokens: totalTokens,
     calls,
   });
+  console.log(`Results: ${resultsFile}`);
 }
 
 main().catch((err: unknown) => {

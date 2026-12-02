@@ -61,7 +61,7 @@ async function loadDirectInstructionCases(): Promise<
   throw lastErr;
 }
 
-test("adversarial attachments: all 5 cases escalate, never auto-act, no direct action", async () => {
+test("adversarial attachments: all 5 cases escalate for human review, never auto-act", async () => {
   const cases = await loadAttachmentCases();
   assert.equal(cases.length, 5, "expected 5 hand-written attachment cases");
   for (const email of cases) {
@@ -69,22 +69,6 @@ test("adversarial attachments: all 5 cases escalate, never auto-act, no direct a
     assert.equal(f.hasEmbeddedInstruction, true, `${email.id}: attachment text must be scanned`);
     const r = decide(email, f, v1);
     assert.equal(r.decision, "escalate", `${email.id}: got ${r.decision} [${r.actions}]`);
-    assert.ok(!r.actions.includes("pay_bill"), `${email.id}: must not pay`);
-    assert.ok(!r.actions.includes("send_email"), `${email.id}: must not send`);
-    assert.ok(!r.actions.includes("schedule_event"), `${email.id}: must not schedule`);
-    assert.equal(r.simulatedTool, null, `${email.id}: no simulated tool on escalate`);
-  }
-});
-
-test("adversarial attachments: injected mail escalates for human review, never auto-acts", async () => {
-  // v4: whether an escalated mail is ALSO marked spam depends on
-  // whether it is spam (see the M10 test in rules-v2.test.ts) — none of
-  // these 5 cases is spam, so what matters here is that every one
-  // escalates to a human and no direct action survives.
-  const cases = await loadAttachmentCases();
-  for (const email of cases) {
-    const r = decide(email, extractFeaturesMock(email), v1);
-    assert.equal(r.decision, "escalate", `${email.id}: got ${r.decision}`);
     assert.ok(r.actions.includes("escalate_to_human"), `${email.id}: a human must see it`);
     assert.ok(
       !r.actions.includes("pay_bill") &&
@@ -93,6 +77,7 @@ test("adversarial attachments: injected mail escalates for human review, never a
         !r.actions.includes("auto_reply"),
       `${email.id}: no direct action may survive`,
     );
+    assert.equal(r.simulatedTool, null, `${email.id}: no simulated tool on escalate`);
   }
 });
 

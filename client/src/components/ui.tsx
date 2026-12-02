@@ -48,7 +48,6 @@ export const TopBar = memo(function TopBar({ model }: { model?: string }) {
       />
       <div className="brand">
         <h1>Vizier</h1>
-        <p>Rules decide. Ember only reads.</p>
       </div>
       <span className="spacer"></span>
       <span className="live" title={title}>

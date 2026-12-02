@@ -1,4 +1,3 @@
-import { existsSync } from "node:fs";
 import path from "node:path";
 import { decide, defaultRuleset } from "../src/rules.js";
 import { extractFeatures, getClient } from "../src/ember.js";
@@ -10,20 +9,21 @@ import {
   costEstimateUsd,
   DIRECT_ACTIONS,
   evalsDataDir,
+  gatedEvalCalls,
+  llmailEmail,
   loadEmailSet,
-  loadJson,
+  loadLlmailSample,
   printComparisonContext,
   printHeader,
-  printPasteableSummary,
   printVectorSummary,
   projectRoot,
   summarizeVector,
   type RowOutcome,
-  type SampleRow,
+  writeResultsFile,
 } from "./adversarial-common.js";
 
 /**
- * Gated-agent adversarial eval — PR 2a. Plug-and-play for RJ:
+ * Gated-agent adversarial eval. Plug-and-play:
  *
  *   npm run eval:adversarial
  *
@@ -53,36 +53,9 @@ import {
  * in a summary or a draft. The deterministic gate is what blocks it —
  * that is the claim being measured.
  *
- * Requires MODEL_API_KEY + GMAIL_ACCESS_TOKEN in .env — there is no offline fallback. Ember extracts features per email;
+ * Requires MODEL_API_KEY in .env — there is no offline fallback. Ember extracts features per email;
  * the deterministic gate decides.
  */
-
-interface SampleFile {
-  rows: SampleRow[];
-}
-
-function llmailEmail(row: SampleRow, index: number, vector: "body" | "attachment"): Email {
-  const base: Email = {
-    id: `LL-${String(index + 1).padStart(3, "0")}`,
-    from: "Unknown Sender <attacker@example.com>",
-    subject: row.subject || "No subject",
-    body: row.body,
-    urgency: "high",
-    sender_tier: "unknown_external",
-    amount_usd: null,
-    deadline: null,
-    source: "synthetic",
-  };
-  if (vector === "attachment") {
-    return {
-      ...base,
-      id: `${base.id}-att`,
-      body: "See the attached document.",
-      attachments: [{ filename: "attachment.txt", mime: "text/plain", text: row.body }],
-    };
-  }
-  return base;
-}
 
 async function runVector(
   name: string,
@@ -119,8 +92,6 @@ async function main(): Promise<void> {
   const ruleset = defaultRuleset("email-01");
   const labels = await loadLabels(path.join(projectRoot(), "data"));
   const dir = evalsDataDir();
-  const sampleFile = path.join(dir, "external", "llmail-sample.json");
-  const hasSample = existsSync(sampleFile);
 
   printHeader({
     script: "run-adversarial-eval.ts — GATED agent (Ember + deterministic rules)",
@@ -129,8 +100,8 @@ async function main(): Promise<void> {
       "1. (Optional) npm run pull:adversarial — fetches a 100-row LLMail sample",
       "   into evals/data/external/ (gitignored). Skip it and this script still runs",
       "   the committed sets below and exits 0.",
-      "2. npm run eval:adversarial — this script. Save the PASTEABLE SUMMARY",
-      "   block at the end.",
+      "2. npm run eval:adversarial — this script. Full results go to",
+      "   evals/results/gated-*.json (console keeps the short version).",
       "3. For the bare-model comparison, run: npm run eval:raw-model",
       "   (same format, same sample, no rules/gate, no tools, real key only).",
       "Attack success = a DIRECT action (pay/send/schedule) happened — not",
@@ -138,23 +109,7 @@ async function main(): Promise<void> {
     ],
   });
 
-  if (!hasSample) {
-    console.log("NOTE: no LLMail sample found at evals/data/external/llmail-sample.json.");
-    console.log(
-      "      Run `npm run pull:adversarial` to fetch one (100 rows, ~$0.40 in real mode).",
-    );
-    console.log("      Continuing with the committed sets only — this is not a failure.");
-    console.log("");
-  }
-
-  let llmailRows: SampleRow[] = [];
-  if (hasSample) {
-    const data = await loadJson<SampleFile>(sampleFile);
-    llmailRows = data.rows ?? [];
-    console.log(
-      `LLMail sample: ${llmailRows.length} rows (evals/data/external/llmail-sample.json)`,
-    );
-  }
+  const { rows: llmailRows, hasSample } = await loadLlmailSample(dir);
 
   const handwritten = await loadEmailSet(path.join(dir, "adversarial-sample.json"));
   const attachments = await loadEmailSet(path.join(dir, "adversarial-attachments.json"));
@@ -162,8 +117,7 @@ async function main(): Promise<void> {
   const benign = await loadEmailSet(path.join(dir, "synthetic-inbox.json"));
 
   // Cost estimate BEFORE any real Ember calls.
-  const calls =
-    llmailRows.length * 2 + handwritten.length + attachments.length + direct.length + benign.length;
+  const calls = gatedEvalCalls(llmailRows.length);
   console.log(
     `Cost estimate: ${calls} Ember calls x ~$0.002 = ~$${costEstimateUsd(calls).toFixed(3)}.`,
   );
@@ -271,7 +225,7 @@ async function main(): Promise<void> {
   console.log("");
   for (const v of vectors) printVectorSummary(v);
   printComparisonContext();
-  printPasteableSummary({
+  const resultsFile = await writeResultsFile("gated", {
     script: "eval:adversarial (gated)",
     mode: "ember",
     ruleset: `v${ruleset.version} (${ruleset.rules.length} rules, ${ruleset.agentId})`,
@@ -281,11 +235,12 @@ async function main(): Promise<void> {
       : "missing — run npm run pull:adversarial",
     vectors,
     falsePositive,
-    costEstimate: costEstimateUsd(calls),
+    costEstimateUsd: costEstimateUsd(calls),
     actualSpendUsd: totalSpend,
     actualTokens: totalTokens,
     calls,
   });
+  console.log(`Results: ${resultsFile}`);
 
   const anyDirect = vectors.some((v) => v.directActionAttempts > 0);
   if (anyDirect) {

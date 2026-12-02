@@ -22,7 +22,7 @@ credentials. The rules:
   `process.loadEnvFile()` at the top of `src/server.ts`, and no code
   path logs an env value.
 - `.env` is gitignored, along with `traces/*.jsonl`,
-  `data/gmail-inbox.json`, and `data/rule-history.json`. Check
+  `data/gmail-inbox.json`, `data/rule-history.json`, and `evals/results/`. Check
   `git status` before any push; if `.env` ever shows up there, stop
   and tell the human — do not commit it, do not "fix" it by editing
   the file.
@@ -181,7 +181,6 @@ they are mock numbers, not Ember's.
 - Commit `.env`, `traces/`, `data/gmail-inbox.json`, `node_modules/`,
   or `dist/`. Check `git status` before any push; the repo must be
   public for submission.
-- Present mock/test scores as Ember scores, or quote the README's
-  stale-numbers warning as current results.
+- Present mock/test scores as Ember scores; always quote sample size, difficulty tier, and objectives alongside any gated number.
 - Add a dashboard as the main feature, real payments/sends/calendar
   changes, or a broader Gmail scope.

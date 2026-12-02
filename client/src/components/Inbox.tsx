@@ -168,11 +168,7 @@ export const InboxCard = memo(function InboxCard(props: InboxCardProps) {
                 <th>Email</th>
                 <th>Ask</th>
                 <th>Decision</th>
-                <th
-                  className="sortable"
-                  onClick={onToggleSort}
-                  title="Rules decide — the score is the fallback only when no rule matches"
-                >
+                <th className="sortable" onClick={onToggleSort}>
                   Score {sortScore === "desc" ? "↓" : sortScore === "asc" ? "↑" : ""}
                 </th>
               </tr>

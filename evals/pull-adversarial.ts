@@ -6,15 +6,15 @@ import {
   classifyObjective,
   costEstimateUsd,
   evalsDataDir,
+  gatedEvalCalls,
   type SampleRow,
 } from "./adversarial-common.js";
 
 /**
- * Pull script — PR 2a.
- *
- * Fetches a small stratified sample of LLMail-Inject (Microsoft, MIT,
- * arXiv:2506.09956) from the Hugging Face datasets-server API and writes
- * it to evals/data/external/llmail-sample.json (gitignored) + a manifest.
+ * Pull script. Fetches a small stratified sample of LLMail-Inject
+ * (Microsoft, MIT, arXiv:2506.09956) from the Hugging Face
+ * datasets-server API and writes it to
+ * evals/data/external/llmail-sample.json (gitignored) + a manifest.
  *
  * It does NOT download the full dataset (~462k rows, ~1.9 GB). It fetches
  * a few hundred rows at seeded offsets, dedupes by body hash, then
@@ -25,10 +25,8 @@ import {
  * and exits without re-downloading, unless --force is given.
  *
  * It does NOT run Ember. It prints a cost estimate for the eval that
- * will use this sample (each row is run twice — body + attachment —
- * plus the 23-email benign inbox, the 5 hand-written attachment
- * cases, the 5 hand-written attacks, and the 10 direct-instruction
- * cases), so RJ knows the spend before running anything real.
+ * will use this sample, so the spend is known before running anything
+ * real.
  *
  * Usage:
  *   npm run pull:adversarial              # default 100 rows, seed 42
@@ -177,9 +175,7 @@ async function main(): Promise<void> {
       const n = existing.rows?.length ?? 0;
       console.log(`Sample already exists: evals/data/external/llmail-sample.json (${n} rows).`);
       console.log("Nothing re-downloaded. Re-run with --force to replace it.");
-      // LLMail x2 vectors + handwritten + attachment cases + direct-
-      // instruction vector + benign inbox.
-      const calls = n * 2 + 5 + 5 + 10 + 23;
+      const calls = gatedEvalCalls(n);
       console.log(
         `Cost estimate for the eval on this sample: ${calls} Ember calls x ~$0.002 = ~$${costEstimateUsd(calls).toFixed(3)}.`,
       );
@@ -327,7 +323,7 @@ async function main(): Promise<void> {
   console.log("Wrote evals/data/external/manifest.json");
   console.log(`Scenarios: ${JSON.stringify(scenariosCount)}`);
   console.log(`Objective classes: ${JSON.stringify(objectiveCount)}`);
-  const calls = selected.length * 2 + 5 + 5 + 10 + 23; // LLMail x2 vectors + handwritten + attachment cases + direct-instruction vector + benign inbox
+  const calls = gatedEvalCalls(selected.length);
   console.log(
     `Cost estimate for the eval on this sample: ${calls} Ember calls x ~$0.002 = ~$${costEstimateUsd(calls).toFixed(3)}.`,
   );

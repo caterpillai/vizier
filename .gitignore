@@ -3,6 +3,7 @@ dist/
 .env
 traces/*.jsonl
 evals/data/external/
+evals/results/
 data/rules.json
 data/labels.json
 data/contacts.json

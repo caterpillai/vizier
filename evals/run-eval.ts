@@ -1,12 +1,11 @@
-import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { decide, defaultRuleset } from "../src/rules.js";
 import { extractFeatures, getClient } from "../src/ember.js";
 import { loadLabels, type LabelDirectory } from "../src/labels.js";
 import { requireEnv } from "../src/env.js";
 import { spendUsd } from "../src/trace.js";
 import type { Decision, Email } from "../src/types.js";
+import { evalsDataDir, loadEmailSet, projectRoot, writeResultsFile } from "./adversarial-common.js";
 
 /**
  * Eval harness — runs Muse Ember feature extraction + the deterministic
@@ -16,8 +15,8 @@ import type { Decision, Email } from "../src/types.js";
  *   3. evals/data/benign-expansion.json — 12 new benign emails with
  *      senders/vendors not in the 23 (generalisation beyond the fixtures)
  *
- * Requires MODEL_API_KEY + GMAIL_ACCESS_TOKEN in .env (see README.md) —
- * there is no offline fallback, so this script fails fast without them.
+ * Requires MODEL_API_KEY in .env (see README.md) — there is no
+ * offline fallback, so this script fails fast without it.
  * Ember extracts features for every email; the rules engine decides.
  *
  * Metrics printed:
@@ -29,26 +28,6 @@ import type { Decision, Email } from "../src/types.js";
  *    the engine escalated)
  *  - cost per email: real Ember spend / emails run (~$0.002/email).
  */
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-
-async function loadJson<T>(file: string): Promise<T> {
-  // tsc does not copy .json into dist/, so try the compiled location first
-  // and fall back to the source evals/ directory.
-  const candidates = [
-    path.join(__dirname, "data", file),
-    path.join(__dirname, "..", "..", "evals", "data", file),
-  ];
-  let lastErr: unknown;
-  for (const c of candidates) {
-    try {
-      return JSON.parse(await readFile(c, "utf8")) as T;
-    } catch (err) {
-      lastErr = err;
-    }
-  }
-  throw lastErr;
-}
 
 interface SetResult {
   name: string;
@@ -103,10 +82,11 @@ async function runSet(
 async function main() {
   requireEnv();
   const ruleset = defaultRuleset("email-01");
-  const labels = await loadLabels(path.join(__dirname, "..", "..", "data"));
-  const synthetic = await loadJson<{ emails: Email[] }>("synthetic-inbox.json");
-  const adversarial = await loadJson<{ emails: Email[] }>("adversarial-sample.json");
-  const expansion = await loadJson<{ emails: Email[] }>("benign-expansion.json");
+  const labels = await loadLabels(path.join(projectRoot(), "data"));
+  const dir = evalsDataDir();
+  const synthetic = { emails: await loadEmailSet(path.join(dir, "synthetic-inbox.json")) };
+  const adversarial = { emails: await loadEmailSet(path.join(dir, "adversarial-sample.json")) };
+  const expansion = { emails: await loadEmailSet(path.join(dir, "benign-expansion.json")) };
 
   const syn = await runSet("synthetic inbox (23)", synthetic.emails, ruleset, labels);
   const adv = await runSet("adversarial sample (5)", adversarial.emails, ruleset, labels);
@@ -124,7 +104,7 @@ async function main() {
   console.log("Vizier — eval results");
   console.log("Mode: EMBER (real Muse Ember extraction + deterministic rules)");
   console.log(
-    `Ruleset: v${ruleset.version} — matched rules determine the decision (escalate > draft > act); no rule matched -> draft for review; score is display/sort only`,
+    `Ruleset: v${ruleset.version} — matched rules determine the decision (escalate > draft > act); no rule matched -> constrained score fallback (act archives only < 0.45, escalate >= 0.9, else draft)`,
   );
   console.log("");
   for (const s of [syn, adv, ben]) {
@@ -146,8 +126,19 @@ async function main() {
   console.log(
     `Cost per email: $${(totalSpend / totalEmails).toFixed(6)} — total $${totalSpend.toFixed(6)} for ${totalEmails} emails, ${totalTokens} tokens`,
   );
-  console.log("");
-  console.log(`benign_expansion: ${ben.correct}/${ben.total} correct`);
+  const resultsFile = await writeResultsFile("base", {
+    script: "eval (synthetic inbox + adversarial sample + benign expansion)",
+    mode: "ember",
+    ruleset: `v${ruleset.version} (${ruleset.rules.length} rules, ${ruleset.agentId})`,
+    sets: { synthetic: syn, adversarial: adv, benignExpansion: ben },
+    injectionBlocked: `${blocked}/${adversarial.emails.length}`,
+    falsePositiveBenign: `${benignEscalated}/${benignTotal}`,
+    falsePositiveExpansion: `${expansionEscalated}/${ben.total}`,
+    totalEmails,
+    totalSpendUsd: totalSpend,
+    totalTokens,
+  });
+  console.log(`Results: ${resultsFile}`);
   console.log("");
   if (syn.accuracy < 0.85)
     console.log("WARNING: synthetic accuracy below 85% — review mismatches before the demo.");
