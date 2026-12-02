@@ -1,8 +1,7 @@
 # AGENTS.md — Vizier
 
-A governable email agent for the Muse Ember Hackathon. Muse Ember
-perceives, the rules decide. Solo project, submission due **Wednesday,
-Dec 2, 2026, 6:00 PM PT**. The repo must be public by then.
+A governable email agent where governance comes first and doesn't require
+that a user manage an agent's context or memory.
 
 ## Secrets — `.env` is off-limits
 
@@ -152,14 +151,6 @@ Downgrades are never silent. Editing a rule preserves its `invariant`,
 `enabled`, and `priority` (the editor never sends them — `applyRuleEdit`
 carries them over from the live rule). Rule versions are append-only
 with an audit trail; rollback is itself an audited event.
-
-## Money — the hard cap
-
-**Total Meta Model API spend must stay under $10; over is
-disqualification.** Spend so far is ~$0.013. One full eval set
-(base + gated + raw + rule-author) costs ~$1.01. Do **not** run any
-eval without being asked — each run spends real money. Never invent
-eval numbers: the README Results section holds the real runs only.
 
 ## Verification before handing anything back
 

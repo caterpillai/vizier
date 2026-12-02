@@ -2,7 +2,7 @@
   "dependencies": {
     "openai": "^4.104.0"
   },
-  "description": "Vizier — a governable email agent on a versioned rules engine. Muse Ember perceives, the rules decide. Muse Ember Hackathon (Cerebral Valley), Nov 23 – Dec 2, 2026.",
+  "description": "Vizier — a governable email agent on a versioned rules engine.",
   "devDependencies": {
     "@types/node": "^24.0.0",
     "prettier": "^3.10.1",

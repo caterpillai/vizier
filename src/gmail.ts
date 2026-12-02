@@ -2,7 +2,7 @@ import type { Email } from "./types.js";
 import { DEFAULT_CONTACTS, lookupSenderTier, type SenderDirectory } from "./contacts.js";
 
 /**
- * Gmail poller — label-filtered, read-only.
+ * Readonly Gmail Poller
  *
  * Design:
  *  - Label-filtered: it only ever lists mail carrying GMAIL_LABEL

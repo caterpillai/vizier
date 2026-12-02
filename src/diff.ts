@@ -2,7 +2,7 @@ import { decide, extractFeaturesMock } from "./rules.js";
 import type { Decision, Email, Ruleset, Rule } from "./types.js";
 
 /**
- * Dry-run diff preview (PR 1c).
+ * Dry-run diff preview.
  *
  * Before a proposed rule is saved as a new version of that rule, show
  * what it WOULD do: run the whole synthetic inbox through the engine
@@ -11,9 +11,9 @@ import type { Decision, Email, Ruleset, Rule } from "./types.js";
  *
  *   "these 3 emails flip: E04 draft->act [draft_reply -> summarize, archive], …"
  *
- * This is the preview the Rules tab (PR 5) shows before the user approves
+ * This is the preview the Rules tab shows before the user approves
  * a rule, and the eval runner prints it for every Rule Author case. It
- * uses the deterministic test-only extractor, so it is free ($0) and
+ * uses the deterministic test-only extractor, so it is free and
  * reproducible; the preview shows what the engine would do with those
  * features, not a live Ember extraction.
  */

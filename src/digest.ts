@@ -33,7 +33,6 @@ export interface Digest {
   escalated: DigestItem[];
   drafts: DigestItem[];
   acted: DigestItem[];
-  /** One plain-English paragraph, suitable for the top of the UI. */
   summary: string;
   lines: string[];
 }

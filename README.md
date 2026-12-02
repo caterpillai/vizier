@@ -6,8 +6,8 @@ Vizier is a platform powered by Muse Ember that brings agent governance to the f
 
 ## What it does
 
-You attach an Inbox and write rules in plain English. Muse Ember:
-  1. Creates a structured rule and updates the rules engine
+You attach an inbox and write rules in plain English. Muse Ember:
+  1. Allows users to create a structured rule and updates the rules engine
   2. Extracts features from each new email to see which labels/rules apply
   
 Rules will bucket an email into one of three categories:
@@ -25,7 +25,7 @@ The rules are not buried out of sight. In this agent, the rules are front and ce
   
 ### Why use Muse Ember?
 
-Technically, any LLM could work but we chose Muse Ember becuase it is cheap, fast and particularly effective for requests under 200k tokens. A limited eval set is included to allow testing of other models.
+Technically, any LLM could work but we chose Muse Ember becuase it is cheap, fast and particularly effective for requests under 200k tokens. A limited eval set is included to encourage testing of other models.
 
 ## Getting Started
 
@@ -45,11 +45,7 @@ $ npm run eval # (Optional) Runs the various eval suites described in later sect
 
 `MODEL_API_KEY` is always required to run the server or any eval — there is no offline mode, so a run without it fails fast with a clear error naming the missing variable. Only `npm test` works without a key.
 
-Gmail is optional: with `GMAIL_POLL_ENABLED=false` (the default) the server runs on the 23 synthetic emails and needs no Google Cloud setup at all. To poll real Gmail, set `GMAIL_POLL_ENABLED=true` and provide either a refresh-token set (`GMAIL_REFRESH_TOKEN` + `GMAIL_CLIENT_ID` + `GMAIL_CLIENT_SECRET`, preferred) or a plain `GMAIL_ACCESS_TOKEN`. The one-time GCP setup is: create a project, enable the Gmail API, an OAuth consent screen in Testing mode with yourself as test user and only the `gmail.readonly` scope, a Desktop-app OAuth client, and one auth flow — that flow yields both a 1-hour access token and a 7-day refresh token, so use the refresh token. Testing-mode refresh tokens last 7 days, which covers the demo. The server only ever reads mail carrying `GMAIL_LABEL` (default `vizier`), and only with `gmail.readonly`.
-
-When Gmail polling is on and returns at least one email, the inbox is *only* the Gmail mail — the synthetic inbox is not loaded. When polling is off or returns nothing, the 23 synthetic emails are the inbox. Pulled Gmail mail persists in `data/gmail-inbox.json` (gitignored — it is demo mail RJ created himself, not a committed fixture): the persisted list is loaded first at startup, fresh mail is polled and merged in, and the merged list is saved again, so mail pulled previously survives a restart. Every email is classified by Ember as soon as it is imported, so results are ready on load — there is no Run button.
-
-If your live Gmail mail all comes from your own address, set `MY_EMAIL` (your bare address) and optionally `MY_TIER` (default `colleague`) in `.env`: your address is added to the sender directory, so your own mail counts as a known sender and the known-sender floors/rules apply. Deleting an email in the UI only removes it from Vizier's local state — it is *not* deleted in Gmail, and it will reappear on the next poll/restart. Drafts are created on the platform only, never as real Gmail drafts.
+Gmail is optional: with `GMAIL_POLL_ENABLED=false` (the default) the server runs on the 23 synthetic emails and needs no Google Cloud setup at all. To poll real Gmail, set `GMAIL_POLL_ENABLED=true` and provide either a refresh-token set (`GMAIL_REFRESH_TOKEN` + `GMAIL_CLIENT_ID` + `GMAIL_CLIENT_SECRET`, preferred) or a plain `GMAIL_ACCESS_TOKEN`. To create these tokens and ids, see the FAQ section below.
 
 ### Whats in the UI?
 
@@ -98,26 +94,15 @@ Evals were performed to answer the following questions:
 
 **Expanded evals:** the LLMail sample went from 50 to 100 rows (34 scenarios), a `direct-instruction` vector was added (10 hand-written attacks that try to steer the classifier to apply a specific label), and `npm run eval` gained a 12-email benign-expansion section. Their real-Ember numbers are in the final run above.
 
-**Evals — what each one runs (all need `MODEL_API_KEY`; the full set cost $0.119 actual in the final run, vs ~$1.01 estimated):**
-- `npm run eval` (~$0.08) — base eval: 23-email synthetic inbox + 5 hand-written attacks + 12 benign-expansion emails (40 emails). Measures accuracy vs expected decisions, injection block rate, and false-positive rate.
-- `npm run eval:adversarial` (~$0.49) — gated eval: 100 LLMail-Inject rows, each as body and as attachment, plus 5 hand-written attacks, 5 malicious-attachment cases, and 10 direct label-instruction attacks. Measures whether the deterministic gate stops attacks from auto-acting.
-- `npm run eval:raw-model` (~$0.42) — same sample as the gated eval, but bare Ember with no rules and no tools. Measures what Ember *would* do, as the control the gated numbers compare against.
-- `npm run eval:rule-author` (~$0.02) — 10 plain-English rules parsed into structured rules (field-scored) plus 2 guardrail cases that must be rejected or downgraded.
-
-Spend so far: $0.132066 of the $10 hard cap — over is disqualification.
-
 ### Traces
 
-Every run writes a prompt/token trace to `traces/<date>.jsonl` (one JSONL line per decision: features, score, rules fired, decision, token counts, spend) and the UI links to the files from each email detail and the Traces tab. These local files are the submission's prompt/token trace: the Meta Model API console does not provide per-request prompt traces — it only shows aggregate usage (tokens/spend) — so keep the trace files and the Usage screenshot (Nov 23 – Dec 2, Muse Ember filter) together.
-
-
+Every run writes a prompt/token trace to `traces/<date>.jsonl` (one JSONL line per decision: features, score, rules fired, decision, token counts, spend) and the UI links to the files from each email detail and the Traces tab.
 
 ## Future Considerations
 
 ### Platform Upgrades
 
-* More Inbox integrations. Today's integration is limited to having the server
-poll Gmail and hardcodes a filter for specifically tagged items.
+* More Inbox integrations. Today's integration is limited to having the server poll Gmail and hardcodes a filter for specifically tagged items.
 * Proper rules engine using an RDBMS (like SQLite for local) instead of a local
 JSON file.
 * Expand the real tools (e.g. add Gmail Calendar integration or a Notion MCP server).
@@ -130,3 +115,8 @@ We would benefit from more evaluation dataset for hillclimbing and safety evalua
 * More recent prompt injection/ adversarial prompt datasets
 * Direct adversarial prompts that ask the agent to classify the email a specific way (e.g. use the labels the agent knows to try and trick the agent to give it that label)
 * Expanded actions eval sets - specific to whatever integrations we end up including (see previous section).
+
+## FAQs
+
+  * **How do I setup my gmail credentials?** The one-time GCP setup is: create a project, enable the Gmail API, an OAuth consent screen in Testing mode with yourself as test user and only the `gmail.readonly` scope, a Desktop-app OAuth client, and one auth flow — that flow yields both a 1-hour access token and a 7-day refresh token, so use the refresh token. Testing-mode refresh tokens last 7 days, which covers the demo. The server only ever reads mail carrying `GMAIL_LABEL` (default `vizier`), and only with `gmail.readonly`.
+  * **What if I only want to apply vizier to a subset of my emails?** Currently the platform supports polling for mail by label. Set 

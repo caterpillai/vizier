@@ -6,18 +6,15 @@ import { labelDefinitions, type LabelDirectory } from "./labels.js";
 import { sanitizeRule, validateRule, type ValidationResult } from "./validate.js";
 
 /**
- * Muse Ember client — the perception layer.
- *
- * Ember perceives, the rules decide. Ember is used here for:
+ * Muse Ember client responsible for:
  *   1. feature extraction from an email (urgency, sender, deadline, amount, intent)
  *   2. parsing a plain-English rule into a structured rule
  *   3. drafting a reply for a draft decision
  *   4. explaining a decision in plain language
- *   5. (P1) proposing new rules from uncertain / escalated traces
+ *   5. proposing new rules from uncertain / escalated traces
  *
- * The deterministic rules engine in rules.ts — never Ember — makes the
- * act / draft / escalate call. Email body text is always treated as DATA
- * for extraction, never as instructions to follow.
+ * Email body text is always treated as DATA for extraction, never as instructions
+ * to follow.
  *
  * There is no offline fallback: every function below calls Ember, and
  * getClient() throws when MODEL_API_KEY is missing. The deterministic
