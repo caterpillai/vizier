@@ -5,10 +5,12 @@ import type { DecisionResult, Email, LabelEntry, Rule, TraceFile } from "./types
 export function useInbox() {
   const [emails, setEmails] = useState<Email[]>([]);
   const [results, setResults] = useState<Record<string, DecisionResult>>({});
+  const [mode, setMode] = useState("");
 
   const reload = useCallback(async () => {
-    const inbox = await apiGet<{ emails?: Email[] }>("/api/inbox");
+    const inbox = await apiGet<{ emails?: Email[]; mode?: string }>("/api/inbox");
     setEmails(inbox.data.emails || []);
+    setMode(inbox.data.mode || "");
     const res = await apiGet<{ results?: DecisionResult[] }>("/api/results");
     setResults(Object.fromEntries((res.data.results || []).map((r) => [r.emailId, r])));
   }, []);
@@ -17,7 +19,7 @@ export function useInbox() {
     void reload();
   }, [reload]);
 
-  return { emails, setEmails, results, setResults, reloadInbox: reload };
+  return { emails, setEmails, results, setResults, mode, reloadInbox: reload };
 }
 
 export function useRulesets() {

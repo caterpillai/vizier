@@ -1,7 +1,7 @@
 import { Fragment, memo, useState } from "react";
 import { matchSummary } from "../utils";
 import type { LabelEntry, Rule as RuleType } from "../types";
-import { Badge, EmptyState, SearchInput } from "./ui";
+import { Badge, DECISION_FILTERS, EmptyState, FilterPills, SearchInput } from "./ui";
 
 export const LabelSection = memo(function LabelSection({
   labels,
@@ -304,12 +304,13 @@ interface RulesCardProps extends Omit<
 export const RulesCard = memo(function RulesCard(props: RulesCardProps) {
   const { rules, history, query, onQueryChange, onAdd, ...rowHandlers } = props;
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [decision, setDecision] = useState("all");
   const q = query.trim().toLowerCase();
-  const visible = q
-    ? rules.filter((r) =>
-        (r.id + " " + r.plainEnglish + " " + r.effect.intervention).toLowerCase().includes(q),
-      )
-    : rules;
+  const visible = rules.filter((r) => {
+    if (decision !== "all" && r.effect.intervention !== decision) return false;
+    if (!q) return true;
+    return (r.id + " " + r.plainEnglish + " " + r.effect.intervention).toLowerCase().includes(q);
+  });
 
   return (
     <div className="card">
@@ -330,6 +331,7 @@ export const RulesCard = memo(function RulesCard(props: RulesCardProps) {
           placeholder="Filter rules…"
           label="Filter rules"
         />
+        <FilterPills options={DECISION_FILTERS} active={decision} onSelect={setDecision} />
       </div>
       <div className="table-wrap">
         <table>

@@ -585,6 +585,24 @@ tfoot td {
   font-weight: 600;
 }
 
+.tags {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tag {
+  display: inline-block;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--ink-2);
+  background: #f1f1ef;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 2px 10px;
+  white-space: nowrap;
+}
+
 .status {
   font-size: 0.82rem;
   color: var(--ink-2);

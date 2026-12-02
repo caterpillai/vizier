@@ -34,7 +34,9 @@ export const Stat = memo(function Stat({
   );
 });
 
-export const TopBar = memo(function TopBar() {
+export const TopBar = memo(function TopBar({ model }: { model?: string }) {
+  const label = model === "ember" ? "Ember · live" : model ? model + " · live" : "Live";
+  const title = model === "ember" ? "muse-ember-1.0 via Meta Model API" : undefined;
   return (
     <div className="topbar">
       <img
@@ -49,9 +51,9 @@ export const TopBar = memo(function TopBar() {
         <p>Rules decide. Ember only reads.</p>
       </div>
       <span className="spacer"></span>
-      <span className="live">
+      <span className="live" title={title}>
         <i />
-        Live
+        {label}
       </span>
     </div>
   );
@@ -138,6 +140,8 @@ export const SearchInput = memo(function SearchInput({
     />
   );
 });
+
+export const DECISION_FILTERS = ["all", "act", "draft", "escalate"];
 
 export const FilterPills = memo(function FilterPills({
   options,

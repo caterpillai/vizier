@@ -35,9 +35,10 @@ server, no framework. The UI is a Vite + React 18 + TypeScript app in
 `client/` (small functional components, custom hooks, plain CSS design
 tokens); `npm run build:ui` emits the committed bundle
 (`public/index.html` + `public/assets/`), which the server serves as-is
-(`/` plus `/assets/*`; logos still live under `/images/*`). Prettier
-(`format` / `format:check`) covers `src/`, `evals/`, `tests/`, and
-`client/`.
+(`/` plus `/assets/*`; logos still live under `/images/*`). The client
+has its own `client/tsconfig.json` and is excluded from the server
+`tsc` build (`npm run typecheck:ui` checks it). Prettier (`format` /
+`format:check`) covers `src/`, `evals/`, `tests/`, and `client/`.
 
 ## Commands
 
@@ -133,8 +134,9 @@ any more — it was retired. Per-rule rollback:
 `POST /api/rules/:id/rollback/:version` restores that single rule to a
 prior version as a **new** version (max known + 1), so history is never
 rewritten; a deleted rule can be rolled back to re-add it, and an
-unknown version is refused with 400. The Rules table shows each rule's
-version and the per-row Actions dropdown has a "Rollback…" entry
+unknown version is refused with 400. The Rules table keeps rows compact
+(no version column) — clicking a row expands it to show the match text
+and that rule's version, and the per-row ⋮ menu has a "Rollback…" entry
 listing that rule's available versions. "Preview impact" renders the
 flips inline in the suggest modal and never switches to the structured
 editor; loading a proposal into the editor is an explicit button.

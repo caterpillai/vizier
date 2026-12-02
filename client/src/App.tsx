@@ -14,7 +14,7 @@ const PAGE_SIZE = 20;
 
 export default function App() {
   const [tab, setTab] = useState<TabId>("inbox");
-  const { emails, setEmails, results, setResults, reloadInbox } = useInbox();
+  const { emails, setEmails, results, setResults, mode, reloadInbox } = useInbox();
   const { rules, history, reloadRules } = useRulesets();
   const { labels, reloadLabels } = useLabels();
   const traceFiles = useTraceFiles(tab === "traces");
@@ -227,7 +227,7 @@ export default function App() {
 
   return (
     <div className="shell">
-      <TopBar />
+      <TopBar model={mode} />
 
       <div className="counts">
         <Stat value={emails.length} label="Emails classified" onClick={() => goInbox("all")} />

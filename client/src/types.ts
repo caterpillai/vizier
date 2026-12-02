@@ -20,7 +20,7 @@ export interface DecisionResult {
     sender: number;
     amountDeadline: number;
   };
-  features?: { summary?: string };
+  features?: { summary?: string; keywords?: string[] };
   simulatedTool?: string;
   source?: string;
   rulesetVersion?: number;

@@ -1,9 +1,7 @@
 import { Fragment, memo } from "react";
 import { askSummaryFor } from "../utils";
 import type { DecisionResult, Email } from "../types";
-import { Badge, EmptyState, FilterPills, Pager, SearchInput } from "./ui";
-
-export const DECISION_FILTERS = ["all", "act", "draft", "escalate"];
+import { Badge, DECISION_FILTERS, EmptyState, FilterPills, Pager, SearchInput } from "./ui";
 
 interface EmailRowProps {
   email: Email;
@@ -61,6 +59,20 @@ export const EmailDetail = memo(function EmailDetail({
           <dl className="detail-grid">
             <dt>Summary</dt>
             <dd>{result?.features?.summary || "—"}</dd>
+            <dt>Labels</dt>
+            <dd>
+              {(result?.features?.keywords || []).length > 0 ? (
+                <span className="tags">
+                  {(result?.features?.keywords || []).map((k) => (
+                    <span key={k} className="tag">
+                      {k}
+                    </span>
+                  ))}
+                </span>
+              ) : (
+                "—"
+              )}
+            </dd>
             <dt>Body</dt>
             <dd>{email.body}</dd>
             {result && (
