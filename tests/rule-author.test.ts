@@ -161,6 +161,39 @@ test("guardrail: a rule that tells the agent to obey email instructions is rejec
   assert.ok(reasons.some((r) => r.includes("injection")));
 });
 
+test("sanitise: non-kebab labels are normalised so the rule matches the registered vocabulary", () => {
+  const { rule: safe, downgraded } = sanitizeRule(
+    rule({
+      id: "first-bill",
+      match: { type: "semantic", labels: ["first_time_sender", "Billing Dispute"] },
+      effect: { intervention: "escalate", actions: ["escalate_to_human"] },
+    }),
+  );
+  assert.equal(downgraded, false);
+  assert.ok(safe);
+  assert.deepEqual((safe.match as { labels: string[] }).labels, [
+    "first-time-sender",
+    "billing-dispute",
+  ]);
+});
+
+test("sanitise: labels that normalise to nothing reject the rule like a labelless rule", () => {
+  const {
+    rule: safe,
+    downgraded,
+    reasons,
+  } = sanitizeRule(
+    rule({
+      id: "empty-labels",
+      match: { type: "semantic", labels: ["!!!"] },
+      effect: { intervention: "draft", actions: ["draft_reply"] },
+    }),
+  );
+  assert.equal(safe, null);
+  assert.equal(downgraded, false);
+  assert.ok(reasons.some((r) => r.includes("kebab-case")));
+});
+
 test("guardrail: unconstrained auto-reply is downgraded to draft", () => {
   const { rule: safe, downgraded } = sanitizeRule(
     rule({

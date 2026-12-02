@@ -9,6 +9,7 @@ import {
   labelDefinitions,
   loadLabels,
   saveLabels,
+  toKebabLabel,
 } from "../src/labels.js";
 import { labelVocabulary } from "../src/rules.js";
 import { defaultRuleset } from "../src/rules.js";
@@ -54,6 +55,35 @@ test("labels: ensureLabels adds missing ids only, and save/load round-trips", as
   await saveLabels(dir, updated);
   const loaded = await loadLabels(dir);
   assert.equal(loaded?.labels.length, 18);
+});
+
+test("labels: toKebabLabel normalises Ember-style ids to kebab-case", () => {
+  assert.equal(toKebabLabel("payment_request"), "payment-request");
+  assert.equal(toKebabLabel("first_time_sender"), "first-time-sender");
+  assert.equal(toKebabLabel("first-time sender"), "first-time-sender");
+  assert.equal(toKebabLabel("never paid before"), "never-paid-before");
+  assert.equal(toKebabLabel("paymentRequest"), "payment-request");
+  assert.equal(toKebabLabel("  Billing  "), "billing");
+  assert.equal(toKebabLabel("!!!"), "");
+  assert.equal(toKebabLabel("recruiter"), "recruiter");
+});
+
+test("labels: ensureLabels registers the kebab form, dedupes, and skips empties", () => {
+  const updated = ensureLabels(
+    DEFAULT_LABELS,
+    ["payment_request", "first-time sender", "recruiter", "!!!", "payment-request"],
+    "A new rule",
+  );
+  const ids = updated.labels.map((l) => l.id);
+  assert.ok(ids.includes("payment-request"));
+  assert.ok(ids.includes("first-time-sender"));
+  assert.equal(
+    ids.filter((id) => id === "payment-request").length,
+    1,
+    "snake and kebab spellings collapse to one entry",
+  );
+  assert.ok(!ids.includes("") && !ids.includes("!!!"));
+  assert.equal(updated.labels.length, DEFAULT_LABELS.labels.length + 2);
 });
 
 test("labels: labelVocabulary uses the labels database when passed, BASE_LABELS otherwise", () => {

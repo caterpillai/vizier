@@ -22,6 +22,7 @@ export default function App() {
   const [page, setPage] = useState(0);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("all");
+  const [maskSenders, setMaskSenders] = useState(true);
   const [sortScore, setSortScore] = useState<"asc" | "desc" | null>(null);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [modal, setModal] = useState<RuleDraft | null>(null);
@@ -198,8 +199,9 @@ export default function App() {
       setNotice("Saved " + ruleId + " as v" + ruleVersion + ".");
       await reloadRules();
       await reloadInbox();
+      await reloadLabels();
     },
-    [reloadRules, reloadInbox],
+    [reloadRules, reloadInbox, reloadLabels],
   );
 
   const handleRollbackDone = useCallback(
@@ -208,8 +210,9 @@ export default function App() {
       setNotice("Restored " + ruleId + " as v" + ruleVersion + ".");
       await reloadRules();
       await reloadInbox();
+      await reloadLabels();
     },
-    [reloadRules, reloadInbox],
+    [reloadRules, reloadInbox, reloadLabels],
   );
 
   const openRollback = useCallback(
@@ -259,6 +262,8 @@ export default function App() {
             onNext={() => setPage(safePage + 1)}
             onWriteRule={(email) => setModal({ plainEnglish: "", exampleEmailId: email.id })}
             onRemove={deleteEmail}
+            maskSenders={maskSenders}
+            onToggleMask={() => setMaskSenders((v) => !v)}
           />
           <InjectPanel
             from={injFrom}

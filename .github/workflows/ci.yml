@@ -15,8 +15,10 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+      - run: npm run typecheck:ui
+      - run: npm run build:ui
       - run: npm test
-      # No eval step here: the evals need MODEL_API_KEY + GMAIL_ACCESS_TOKEN
-      # and make real Ember calls. They are run by hand with a key and
-      # pasted back — see evals/README.md.
+      # No eval step here: the evals need MODEL_API_KEY in .env and make
+      # real Ember calls. They are run by hand with a key; results land in
+      # evals/results/ (gitignored) — see evals/README.md.
       - run: npm run format:check

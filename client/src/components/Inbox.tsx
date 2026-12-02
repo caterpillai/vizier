@@ -1,5 +1,5 @@
 import { Fragment, memo } from "react";
-import { askSummaryFor } from "../utils";
+import { askSummaryFor, maskSender } from "../utils";
 import type { DecisionResult, Email } from "../types";
 import { Badge, DECISION_FILTERS, EmptyState, FilterPills, Pager, SearchInput } from "./ui";
 
@@ -7,6 +7,7 @@ interface EmailRowProps {
   email: Email;
   result: DecisionResult | undefined;
   expanded: boolean;
+  maskSenders: boolean;
   onToggle: () => void;
   onWriteRule: () => void;
   onRemove: () => void;
@@ -16,8 +17,10 @@ export const EmailRow = memo(function EmailRow({
   email,
   result,
   expanded,
+  maskSenders,
   onToggle,
 }: Omit<EmailRowProps, "onWriteRule" | "onRemove">) {
+  const from = maskSenders ? maskSender(email.from) : email.from;
   return (
     <tr className="row" onClick={onToggle} aria-expanded={expanded}>
       <td className="email-cell">
@@ -27,14 +30,14 @@ export const EmailRow = memo(function EmailRow({
               {email.subject}
             </a>
             <small>
-              {email.from} · {email.id}
+              {from} · {email.id}
             </small>
           </span>
         ) : (
           <span>
             <strong>{email.subject}</strong>
             <small>
-              {email.from} · {email.id}
+              {from} · {email.id}
             </small>
           </span>
         )}
@@ -49,9 +52,10 @@ export const EmailRow = memo(function EmailRow({
 export const EmailDetail = memo(function EmailDetail({
   email,
   result,
+  maskSenders,
   onWriteRule,
   onRemove,
-}: Pick<EmailRowProps, "email" | "result" | "onWriteRule" | "onRemove">) {
+}: Pick<EmailRowProps, "email" | "result" | "maskSenders" | "onWriteRule" | "onRemove">) {
   return (
     <tr className="detail-row">
       <td colSpan={4}>
@@ -59,6 +63,8 @@ export const EmailDetail = memo(function EmailDetail({
           <dl className="detail-grid">
             <dt>Summary</dt>
             <dd>{result?.features?.summary || "—"}</dd>
+            <dt>From</dt>
+            <dd>{maskSenders ? maskSender(email.from) : email.from}</dd>
             <dt>Labels</dt>
             <dd>
               {(result?.features?.keywords || []).length > 0 ? (
@@ -122,6 +128,8 @@ interface InboxCardProps {
   onNext: () => void;
   onWriteRule: (email: Email) => void;
   onRemove: (id: string) => void;
+  maskSenders: boolean;
+  onToggleMask: () => void;
 }
 
 export const InboxCard = memo(function InboxCard(props: InboxCardProps) {
@@ -142,6 +150,8 @@ export const InboxCard = memo(function InboxCard(props: InboxCardProps) {
     onNext,
     onWriteRule,
     onRemove,
+    maskSenders,
+    onToggleMask,
   } = props;
 
   return (
@@ -154,6 +164,14 @@ export const InboxCard = memo(function InboxCard(props: InboxCardProps) {
           label="Search emails"
         />
         <FilterPills options={DECISION_FILTERS} active={filter} onSelect={onFilterChange} />
+        <button
+          className="small"
+          onClick={onToggleMask}
+          title="Mask sender names and addresses for demos and screenshots"
+          aria-pressed={maskSenders}
+        >
+          {maskSenders ? "Show senders" : "Mask senders"}
+        </button>
       </div>
       {emails.length === 0 ? (
         <EmptyState
@@ -183,12 +201,14 @@ export const InboxCard = memo(function InboxCard(props: InboxCardProps) {
                       email={e}
                       result={r}
                       expanded={expanded}
+                      maskSenders={maskSenders}
                       onToggle={() => onToggleRow(e.id)}
                     />
                     {expanded && (
                       <EmailDetail
                         email={e}
                         result={r}
+                        maskSenders={maskSenders}
                         onWriteRule={() => onWriteRule(e)}
                         onRemove={() => onRemove(e.id)}
                       />

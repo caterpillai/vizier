@@ -50,3 +50,21 @@ export function askSummaryFor(email: Email, result: DecisionResult | undefined):
   if (result?.explanation) return truncate(result.explanation, 140);
   return truncate(email.subject + " — " + (email.body || ""), 140);
 }
+
+/** Demo-safe sender display: masks the name to first letters and the
+ *  address ("A••• L••• <a•••@•••>"). Display-only — search still matches raw. */
+export function maskSender(from: string | null | undefined): string {
+  const raw = String(from ?? "");
+  const m = /^(.*)<([^<>@\s]+@[^<>@\s]+)>$/.exec(raw.trim());
+  const name = m ? m[1].trim() : "";
+  const addr = m ? (m[2] as string) : raw.trim();
+  const at = addr.indexOf("@");
+  const masked = at > 0 ? addr[0] + "•••@•••" : addr ? "•••" : "";
+  if (!masked) return raw;
+  const maskedName = name
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((w) => (w[0] ? w[0] + "•••" : "•••"))
+    .join(" ");
+  return maskedName ? `${maskedName} <${masked}>` : masked;
+}

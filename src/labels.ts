@@ -162,16 +162,42 @@ export function labelDefinitions(directory: LabelDirectory): string[] {
   return directory.labels.map((l) => `${l.id}: ${l.description}`);
 }
 
+/** Normalise a label id to kebab-case — the only shape the engine and
+ *  the extraction prompt use. Ember reliably produces everything BUT
+ *  kebab-case (snake_case, spaces, whole sentences), so every label id
+ *  that enters the directory goes through here instead of being
+ *  rejected: "payment_request" -> "payment-request",
+ *  "first-time sender" -> "first-time-sender". Returns "" when nothing
+ *  usable remains (callers drop those). */
+export function toKebabLabel(raw: string): string {
+  return raw
+    .trim()
+    .replace(/([a-z0-9])([A-Z])/g, "$1-$2")
+    .replace(/([A-Z]+)([A-Z][a-z])/g, "$1-$2")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .replace(/-{2,}/g, "-");
+}
+
 /** Pure helper: return a copy of the directory with any missing label ids
- *  added (description = the rule description passed in). Labels already
- *  present are left untouched. */
+ *  added (description = the rule description passed in). Incoming ids are
+ *  normalised to kebab-case first, and empties are skipped — so the
+ *  directory only ever holds usable vocabulary. Labels already present
+ *  are left untouched. */
 export function ensureLabels(
   directory: LabelDirectory,
   labels: string[],
   description: string,
 ): LabelDirectory {
   const known = new Set(directory.labels.map((l) => l.id));
-  const added = labels.filter((l) => l && !known.has(l)).map((l) => ({ id: l, description }));
+  const added: { id: string; description: string }[] = [];
+  for (const raw of labels) {
+    const id = toKebabLabel(raw ?? "");
+    if (!id || known.has(id) || added.some((l) => l.id === id)) continue;
+    known.add(id);
+    added.push({ id, description });
+  }
   if (!added.length) return directory;
   return { ...directory, labels: [...directory.labels, ...added] };
 }

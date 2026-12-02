@@ -1,3 +1,4 @@
+import { toKebabLabel } from "./labels.js";
 import type { Condition, Decision, Rule, RuleMatch } from "./types.js";
 
 /**
@@ -215,6 +216,23 @@ export function sanitizeRule(rule: Rule): {
     return { rule: null, downgraded: false, reasons: validation.errors };
   }
   const safe: Rule = JSON.parse(JSON.stringify(rule)) as Rule;
+  // Normalise semantic/combined labels to kebab-case so the rule's own
+  // match agrees with the vocabulary ensureLabels registers. Labels
+  // that normalise to nothing are dropped; a rule left with no labels
+  // can never fire, so it is rejected like a labelless rule.
+  if (safe.match.type === "semantic" || safe.match.type === "combined") {
+    const labels = safe.match.labels.map((l) => toKebabLabel(l)).filter((l) => l.length > 0);
+    if (labels.length === 0) {
+      return {
+        rule: null,
+        downgraded: false,
+        reasons: [
+          "rule labels were empty after kebab-case normalisation — a rule with no labels can never fire",
+        ],
+      };
+    }
+    safe.match = { ...safe.match, labels };
+  }
   const { intervention, actions } = safe.effect;
   const condition = matchCondition(safe.match);
 

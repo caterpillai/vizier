@@ -538,14 +538,12 @@ const server = createServer(async (req, res) => {
             .map((id) => inbox.find((e) => e.id === String(id)))
             .filter((e): e is Email => !!e)
         : undefined;
-      const out = await previewProposedRule(
-        text,
-        exampleEmails,
-        ruleset,
-        inbox,
-        getClient(),
-        registerRuleLabels,
-      );
+      // Previewing never mutates the labels database — labels are only
+      // registered when the rule is actually saved (see saveRule below).
+      // Registering on preview is how unsaved proposals used to leak junk
+      // vocabulary ("payment_request", whole-sentence labels) into
+      // data/labels.json.
+      const out = await previewProposedRule(text, exampleEmails, ruleset, inbox, getClient());
       if (!out.ok) {
         json(res, 400, { error: "rule rejected by validation", reasons: out.reasons });
         return;

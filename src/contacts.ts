@@ -119,6 +119,16 @@ export function tierVocabulary(directory: SenderDirectory = DEFAULT_CONTACTS): s
   return [...out];
 }
 
+/** Proposed tier change from history — proposal only, not built.
+ *  The intended flow: Ember reviews past emails from a sender plus the
+ *  user's actions on them and PROPOSES adding/promoting that sender,
+ *  and a human approves it in the UI. Until approval nothing changes,
+ *  and nothing is ever auto-promoted — so this stub returns null for
+ *  every input, no matter the history. */
+export function proposeTierFromHistory(_address: string, _history: DecisionResult[]): null {
+  return null;
+}
+
 /** Sender score for a tier: directory score first, seeded default second,
  *  0.5 fallback for a user-defined tier with no score yet. */
 export function senderScoreForTier(

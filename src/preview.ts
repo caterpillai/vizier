@@ -14,11 +14,13 @@ import type { Email, Rule, Ruleset } from "./types.js";
  * rule plus the reasons, so the UI can show "saved as escalate instead"
  * rather than silently changing the rule.
  *
- * Label registration: when `registerLabels` is passed (the server passes
- * one that writes to data/labels.json), any semantic/combined label on
- * the accepted rule that is not yet in the labels database is added
- * there, with the rule's description as its definition — so Ember's
- * classification prompt knows the new label next time.
+ * Label registration: when `registerLabels` is passed, any
+ * semantic/combined label on the accepted rule that is not yet in the
+ * labels database is added there, with the rule's description as its
+ * definition — so Ember's classification prompt knows the new label
+ * next time. The server passes it on save only, never on preview: a
+ * preview must not mutate the vocabulary for a rule that is never
+ * saved.
  */
 export interface RulePreviewOk {
   ok: true;
