@@ -29,15 +29,23 @@ credentials. The rules:
 
 ## Stack
 
-TypeScript + Node (>= 20), strict tsconfig, minimal dependencies
-(`openai` SDK only, for the Ember client). Built-in `http` server, no
-framework. React 18 via CDN in the single `public/index.html` (no build
-step, no npm UI deps). Prettier (`format` / `format:check`).
+TypeScript + Node (>= 20), strict tsconfig. Server dependencies stay
+minimal (`openai` SDK only, for the Ember client). Built-in `http`
+server, no framework. The UI is a Vite + React 18 + TypeScript app in
+`client/` (small functional components, custom hooks, plain CSS design
+tokens); `npm run build:ui` emits the committed bundle
+(`public/index.html` + `public/assets/`), which the server serves as-is
+(`/` plus `/assets/*`; logos still live under `/images/*`). Prettier
+(`format` / `format:check`) covers `src/`, `evals/`, `tests/`, and
+`client/`.
 
 ## Commands
 
 ```bash
 npm install && npm run build   # tsc
+npm run build:ui               # vite build: client/ -> public/index.html + public/assets/ (committed)
+npm run dev:ui                 # vite dev server (:5173, proxies /api to the backend :3000)
+npm run typecheck:ui           # tsc --noEmit on client/
 npm test                       # node --test dist/tests/*.test.js (125 tests, ~6s)
 npm run format && npm run format:check
 npm start                      # node dist/src/server.js, http://localhost:3000

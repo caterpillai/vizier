@@ -219,6 +219,31 @@ const server = createServer(async (req, res) => {
       }
       return;
     }
+    // --- Built UI assets (Vite) -------------------------------------------
+    // Serves the hashed JS/CSS that `npm run build:ui` emits to
+    // public/assets/*. Any path escaping that directory 404s.
+    if (req.method === "GET" && url.pathname.startsWith("/assets/")) {
+      const rel = decodeURIComponent(url.pathname.slice("/assets/".length));
+      const base = path.resolve(path.join(ROOT, "public", "assets"));
+      const file = path.resolve(base, rel);
+      const mime: Record<string, string> = {
+        ".js": "text/javascript",
+        ".css": "text/css",
+        ".map": "application/json",
+      };
+      if (!file.startsWith(base + path.sep) || !mime[path.extname(file)]) {
+        json(res, 404, { error: "not found" });
+        return;
+      }
+      try {
+        const buf = await readFile(file);
+        res.writeHead(200, { "content-type": mime[path.extname(file)]! });
+        res.end(buf);
+      } catch {
+        json(res, 404, { error: "not found" });
+      }
+      return;
+    }
 
     // --- API -------------------------------------------------------------
     if (req.method === "GET" && url.pathname === "/api/inbox") {

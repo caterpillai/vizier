@@ -1,13 +1,19 @@
 {
   "dependencies": {
-    "openai": "^4.104.0"
+    "openai": "^4.104.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
   },
   "description": "Vizier — a governable email agent on a versioned rules engine.",
   "devDependencies": {
     "@types/node": "^24.0.0",
+    "@types/react": "^18.3.32",
+    "@types/react-dom": "^18.3.7",
+    "@vitejs/plugin-react": "^4.7.0",
     "prettier": "^3.10.1",
     "tsx": "^4.20.0",
-    "typescript": "^5.9.0"
+    "typescript": "^5.9.0",
+    "vite": "^6.4.6"
   },
   "engines": {
     "node": ">=20"
@@ -16,7 +22,10 @@
   "name": "vizier",
   "scripts": {
     "build": "tsc -p tsconfig.json",
+    "build:ui": "vite build",
+    "typecheck:ui": "tsc -p client/tsconfig.json",
     "dev": "tsx watch src/server.ts",
+    "dev:ui": "vite",
     "eval": "node dist/evals/run-eval.js",
     "eval:adversarial": "node dist/evals/run-adversarial-eval.js",
     "eval:raw-model": "node dist/evals/run-raw-model-eval.js",
@@ -24,8 +33,8 @@
     "pull:adversarial": "node dist/evals/pull-adversarial.js",
     "start": "node dist/src/server.js",
     "test": "node --test dist/tests/*.test.js",
-    "format": "prettier --write \"src/**/*.ts\" \"evals/**/*.ts\" \"tests/**/*.ts\"",
-    "format:check": "prettier --check \"src/**/*.ts\" \"evals/**/*.ts\" \"tests/**/*.ts\"",
+    "format": "prettier --write \"src/**/*.ts\" \"evals/**/*.ts\" \"tests/**/*.ts\" \"client/**/*.{ts,tsx,css}\" \"vite.config.ts\"",
+    "format:check": "prettier --check \"src/**/*.ts\" \"evals/**/*.ts\" \"tests/**/*.ts\" \"client/**/*.{ts,tsx,css}\" \"vite.config.ts\"",
     "ci": "npm run build && npm test && npm run format:check"
   },
   "type": "module",
