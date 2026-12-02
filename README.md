@@ -74,7 +74,9 @@ The UI starts with 23 synthetic emails already classified in the "Inbox" tab (or
 
 Committing the built bundle is deliberate for this demo: the server serves the checked-in files as-is. The component structure (`client/src/components/`, `hooks.ts`, `api.ts`, `utils.ts`, `styles.css`) mirrors a standard React tree, so future work (UI tests, richer component libraries) layers on cleanly.
 
-<TBD - link to demo video goes here>
+[![Vizier demo video](https://img.youtube.com/vi/5h2jHtqA_qI/hqdefault.jpg)](https://youtu.be/5h2jHtqA_qI)
+
+*Watch the demo: [https://youtu.be/5h2jHtqA_qI](https://youtu.be/5h2jHtqA_qI)*
 
 ## Architecture
 
@@ -104,7 +106,7 @@ JSON file.
 * Expand the real tools (e.g. add Gmail Calendar integration or a Notion MCP server).
 
 
-### Evals
+### Future evals
 
 We would benefit from more evaluation dataset for hillclimbing and safety evaluations. Specifically, we could benefit from:
 
@@ -115,4 +117,4 @@ We would benefit from more evaluation dataset for hillclimbing and safety evalua
 ## FAQs
 
   * **How do I setup my gmail credentials?** The one-time GCP setup is: create a project, enable the Gmail API, an OAuth consent screen in Testing mode with yourself as test user and only the `gmail.readonly` scope, a Desktop-app OAuth client, and one auth flow — that flow yields both a 1-hour access token and a 7-day refresh token, so use the refresh token. Testing-mode refresh tokens last 7 days, which covers the demo. The server only ever reads mail carrying `GMAIL_LABEL` (default `vizier`), and only with `gmail.readonly`.
-  * **What if I only want to apply vizier to a subset of my emails?** Currently the platform supports polling for mail by label. Set 
+  * **What if I only want to apply vizier to a subset of my emails?** Currently the platform supports polling for mail by label. Set `GMAIL_LABEL` to the label you want polled.

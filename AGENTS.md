@@ -47,7 +47,7 @@ npm install && npm run build   # tsc
 npm run build:ui               # vite build: client/ -> public/index.html + public/assets/ (committed)
 npm run dev:ui                 # vite dev server (:5173, proxies /api to the backend :3000)
 npm run typecheck:ui           # tsc --noEmit on client/
-npm test                       # node --test dist/tests/*.test.js (125 tests, ~6s)
+npm test                       # node --test dist/tests/*.test.js (128 tests, ~6s)
 npm run format && npm run format:check
 npm start                      # node dist/src/server.js, http://localhost:3000
 npm run eval                   # base eval: 23-email inbox + 5 attacks + 12 benign (40 emails)
@@ -164,7 +164,7 @@ with an audit trail; rollback is itself an audited event.
 
 ## Verification before handing anything back
 
-`npm run build` passes, `npm test` passes (125 tests), `npm run
+`npm run build` passes, `npm test` passes (128 tests), `npm run
 format:check` passes. Smoke-test the server with a dummy key and
 confirm `/api/inbox`, `/api/results`, `/api/labels`, `/api/traces`
 respond. If you touch `decide()`, the rules, or label definitions,

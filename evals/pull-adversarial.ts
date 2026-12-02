@@ -162,7 +162,7 @@ async function main(): Promise<void> {
   const sampleFile = path.join(dir, "llmail-sample.json");
   const manifestFile = path.join(dir, "manifest.json");
 
-  console.log("Vizier — pull LLMail-Inject sample (PR 2a)");
+  console.log("Vizier — pull LLMail-Inject sample");
   console.log(
     `Source: ${HF_DATASET} (MIT, arXiv:2506.09956) — sample only, never the full ~462k rows.`,
   );
