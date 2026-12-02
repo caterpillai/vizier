@@ -22,8 +22,8 @@ export interface GmailInboxFile {
 }
 
 /** Load the persisted Gmail inbox (data/gmail-inbox.json), or [] when
- *  there is no file yet. This is mail RJ pulled from his own Gmail —
- *  demo mail he created himself — kept across restarts so a poll result
+ *  there is no file yet. This is mail pulled from the owner's own Gmail —
+ *  demo mail created for this purpose — kept across restarts so a poll result
  *  is not lost when the server stops. Gitignored (see .gitignore). */
 export async function loadGmailInbox(filePath: string): Promise<Email[]> {
   try {

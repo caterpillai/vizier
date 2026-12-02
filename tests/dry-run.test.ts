@@ -100,7 +100,7 @@ test.before(async () => {
   // does not overwrite existing env vars, so this explicit value wins
   // over a developer's .env (or shell) that has GMAIL_POLL_ENABLED=true
   // with a persisted gmail-inbox.json — without this, the spawned server
-  // loads that inbox (2 emails on RJ's machine) instead of the 23
+  // loads that inbox (2 emails on a developer machine with a persisted inbox) instead of the 23
   // synthetic ones, and the inbox-count assertions below fail. The
   // server's own polling behaviour is unchanged; only the test spawn
   // pins it off.

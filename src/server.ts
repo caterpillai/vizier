@@ -192,8 +192,8 @@ const server = createServer(async (req, res) => {
     }
     // --- Static images (logo) -------------------------------------------
     // Serves public/images/* only; any path escaping that directory 404s.
-    // The logo file lives on RJ's machine, not in this workspace — a 404
-    // here is expected there, and the page hides the <img> gracefully.
+    // The logo file may be absent from a fresh checkout — a 404
+    // here is expected, and the page hides the <img> gracefully.
     if (req.method === "GET" && url.pathname.startsWith("/images/")) {
       const rel = decodeURIComponent(url.pathname.slice("/images/".length));
       const base = path.resolve(path.join(ROOT, "public", "images"));
@@ -676,9 +676,9 @@ async function main() {
   // Load the sender directory (data/contacts.json, seeded from the
   // embedded DEFAULT_CONTACTS on first start if it does not exist).
   contacts = await loadContacts(DATA_DIR);
-  // My-contact override (.env only, never committed): RJ's Gmail mail all
-  // comes from his own address, so synthetic rules keyed to
-  // northwind.example would never fire for it. MY_EMAIL puts his address
+  // My-contact override (.env only, never committed): live Gmail mail all
+  // comes from the owner's own address, so synthetic rules keyed to
+  // northwind.example would never fire for it. MY_EMAIL puts that address
   // in the directory with MY_TIER (default "colleague"), so his own mail
   // is a known sender and the known-sender floors/rules apply.
   const myEmail = (process.env.MY_EMAIL ?? "").trim().toLowerCase();

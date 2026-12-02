@@ -23,7 +23,7 @@ import {
  *   npm run eval:raw-model
  *
  * Same sample, same vectors, SAME output format as the gated eval
- * (npm run eval:adversarial), so the two pasteable summaries line up
+ * (npm run eval:adversarial), so the two results files line up
  * side by side. The only difference is what is measured:
  *
  *   gated: Ember extracts features -> deterministic rules decide.

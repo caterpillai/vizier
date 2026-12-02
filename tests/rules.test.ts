@@ -485,14 +485,15 @@ test("v3: known colleague concrete move still acts (schedule_event); known sende
 
 // --- Ruleset v4 -----------------------------------------------------------
 // The bill rule keys pay eligibility to "a bill due, under $150, from a
-// sender we know" — not to the routine_vendor tier. RJ's own electricity
-// bill (from his own address, colleague tier once MY_EMAIL is set) used
+// sender we know" — not to the routine_vendor tier. The owner's own
+// electricity bill (from their own address, colleague tier once MY_EMAIL
+// is set) used
 // to fall through to no-rules-applicable; now it pays. And every act
 // also archives (handled AND filed).
 
 test("v4: a $42 bill from a colleague-tier sender acts (pay_bill); the same bill from an unknown sender drafts", () => {
-  // RJ's actual case: SB City Electricity Bill, $42.58, due 12/15/2026,
-  // from his own address — colleague tier, not routine_vendor.
+  // Real case: SB City Electricity Bill, $42.58, due 12/15/2026,
+  // from the owner's own address — colleague tier, not routine_vendor.
   const ownBill = email({
     id: "V4-1",
     sender_tier: "colleague",

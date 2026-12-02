@@ -21,8 +21,8 @@ import { loadContacts } from "../src/contacts.js";
 // afterwards the files are the working copies. These tests prove the
 // seeding: a fresh data dir gets files identical to the embedded
 // defaults, an existing live file wins over the seed, and the server
-// starts with no data/ directory at all (the failure RJ hit twice
-// when the seed files went missing from a hand copy).
+// starts with no data/ directory at all (a failure seen when
+// the seed files went missing from a hand copy).
 
 test("defaults are embedded in code: 22 rules (v1 each) and 17 labels, no data/ needed", () => {
   const ruleset = defaultRuleset("email-01");
@@ -72,7 +72,7 @@ test("an existing live file wins over the embedded seed", async () => {
 });
 
 test("the server starts with no data/ directory at all", async () => {
-  // The exact failure RJ hit: data/ missing entirely (no seed files,
+  // The exact failure: data/ missing entirely (no seed files,
   // no live files). The server must start and serve the synthetic inbox
   // and the 22 seeded rules — and create the data/ files as it goes.
   const dir = await mkdtemp(path.join(os.tmpdir(), "vizier-no-data-"));
@@ -119,7 +119,7 @@ test("the server starts with no data/ directory at all", async () => {
 });
 
 test("the server starts from the src/ layout (tsx, npm run dev) with no data/", async () => {
-  // Regression test for the path bug that failed RJ twice: under
+  // Regression test for the path bug that failed twice: under
   // `npm run dev` the server runs from src/ (one level below the repo
   // root), and the old seedFilePath() only searched the parent and
   // grandparent of src/ — never the repo's own data/. The seeds are

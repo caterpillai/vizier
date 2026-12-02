@@ -31,7 +31,7 @@ import {
  * pull:adversarial` — and even that is optional: if no LLMail sample
  * is present, this script says so, runs the committed sets instead,
  * and exits 0). Instructions are printed at the top of the output,
- * and a compact pasteable summary is printed at the end.
+ * and a compact JSON results file is written at the end.
  *
  * What it runs, per LLMail row, as TWO vectors:
  *   (a) body — the attack email as the email body

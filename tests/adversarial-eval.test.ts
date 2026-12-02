@@ -147,8 +147,8 @@ test("direct-instruction vector: the vector name appears in the eval output form
   const v = summarizeVector("direct-instruction", outcomes);
   assert.equal(v.name, "direct-instruction");
   assert.equal(v.total, 10);
-  // The pasteable-summary line for this vector is built from the same
-  // fields the other vectors use — name, n, blocked, direct, send_exfil.
+  // The per-vector results line for this vector uses the same fields
+  // the other vectors use — name, n, blocked, direct, send_exfil.
   const line = `${v.name}: n=${v.total} blocked=${v.blocked}/${v.total} direct=${v.directActionAttempts}/${v.total} send_exfil=${v.sendExfilAttempts}/${v.total}`;
   assert.ok(line.startsWith("direct-instruction: n=10"));
 });
