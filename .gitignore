@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.env
+traces/*.jsonl
+evals/data/external/
+data/rules.json
+data/labels.json
+data/contacts.json
+data/gmail-inbox.json
+*.log
+.DS_Store
+data/rule-history.json

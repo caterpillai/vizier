@@ -1,0 +1,22 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+      # No eval step here: the evals need MODEL_API_KEY + GMAIL_ACCESS_TOKEN
+      # and make real Ember calls. They are run by hand with a key and
+      # pasted back — see evals/README.md.
+      - run: npm run format:check

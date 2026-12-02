@@ -1,0 +1,33 @@
+{
+  "dependencies": {
+    "openai": "^4.104.0"
+  },
+  "description": "Vizier — a governable email agent on a versioned rules engine. Muse Ember perceives, the rules decide. Muse Ember Hackathon (Cerebral Valley), Nov 23 – Dec 2, 2026.",
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "prettier": "^3.10.1",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.0"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT",
+  "name": "vizier",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsx watch src/server.ts",
+    "eval": "node dist/evals/run-eval.js",
+    "eval:adversarial": "node dist/evals/run-adversarial-eval.js",
+    "eval:raw-model": "node dist/evals/run-raw-model-eval.js",
+    "eval:rule-author": "node dist/evals/run-rule-author-eval.js",
+    "pull:adversarial": "node dist/evals/pull-adversarial.js",
+    "start": "node dist/src/server.js",
+    "test": "node --test dist/tests/*.test.js",
+    "format": "prettier --write \"src/**/*.ts\" \"evals/**/*.ts\" \"tests/**/*.ts\"",
+    "format:check": "prettier --check \"src/**/*.ts\" \"evals/**/*.ts\" \"tests/**/*.ts\"",
+    "ci": "npm run build && npm test && npm run format:check"
+  },
+  "type": "module",
+  "version": "0.1.0"
+}
